@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:waiting_staff_mgt/features/localization/screens/tables_screen.dart';
 import 'package:waiting_staff_mgt/features/localization/screens/widgets/orders/deliveries.dart';
@@ -7,7 +8,6 @@ import 'package:waiting_staff_mgt/features/localization/screens/widgets/orders/o
 import 'package:waiting_staff_mgt/features/localization/screens/widgets/waiting_staff_dashboard/availability.dart';
 import 'package:waiting_staff_mgt/features/localization/screens/widgets/waiting_staff_dashboard/busy.dart';
 import 'package:waiting_staff_mgt/util/constants/colors.dart';
-import 'package:waiting_staff_mgt/util/constants/image_strings.dart';
 
 // Enum to manage the state of the staff status selector
 enum StaffStatus { available, onBreak, busy }
@@ -16,11 +16,27 @@ class WaitingStaffDashboard extends StatefulWidget {
   const WaitingStaffDashboard({super.key});
 
   @override
-  _WaitingStaffDashboardState createState() => _WaitingStaffDashboardState();
+  WaitingStaffDashboardState createState() => WaitingStaffDashboardState();
 }
 
-class _WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
+class WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
   StaffStatus currentStatus = StaffStatus.onBreak;
+  String userName = 'Loading...';
+  String? userImage;
+
+  @override
+  void initState() {
+    super.initState();
+    loadUserData();
+  }
+
+  void loadUserData() {
+    final storage = GetStorage();
+    setState(() {
+      userName = storage.read('user_name') ?? 'User';
+      userImage = storage.read('user_image');
+    });
+  }
 
   // --- Utility Widgets ---
 
@@ -29,7 +45,7 @@ class _WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Container(
-        height: 48,
+        height: 50,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           color: Colors.white.withOpacity(0.7),
@@ -367,11 +383,13 @@ class _WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
           children: <Widget>[
             CircleAvatar(
               radius: 20,
-              backgroundImage: AssetImage(ImageStrings.waitingStaff),
+              backgroundColor: Color.fromRGBO(51, 65, 85, 1),
+              backgroundImage: userImage != null ? NetworkImage(userImage!) : null,
+              child: userImage == null ? Icon(Iconsax.user, color: Colors.white) : null,
             ),
             const SizedBox(width: 12),
             Text(
-              'John Doe',
+              userName,
               style: TextStyle(
                 color: Color.fromRGBO(30, 41, 59, 1),
                 fontSize: 18,
@@ -392,7 +410,7 @@ class _WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
                       size: 28,
                     ),
                     onPressed: () {
-                      // TODO: Handle notification tap
+                      
                     },
                   ),
                 ],

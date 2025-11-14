@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:waiting_staff_mgt/features/authentication/screens/login/widgets/forgot_password.dart';
 import 'package:waiting_staff_mgt/features/navigation/screens/bottom_navigation.dart';
+import 'package:waiting_staff_mgt/services/auth_service.dart';
 import 'package:waiting_staff_mgt/util/constants/colors.dart';
 import 'package:waiting_staff_mgt/util/constants/size.dart';
 import 'package:waiting_staff_mgt/util/constants/text_strings.dart';
@@ -11,8 +14,33 @@ class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
   @override
+  Widget build(BuildContext context) {    
+    return LoginScreenContent();
+  }
+}
+
+class LoginScreenContent extends StatefulWidget {
+  const LoginScreenContent({super.key});
+
+  @override
+  State<LoginScreenContent> createState() => LoginScreenContentState();
+}
+
+class LoginScreenContentState extends State<LoginScreenContent> {
+  bool isPasswordVisible = false;
+  final usernameController = TextEditingController();
+  final passwordController = TextEditingController();
+  bool isLoading = false;
+
+  @override
+  void dispose() {
+    usernameController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    
     return Scaffold(
       backgroundColor: AppColors.lightGrey,
       body: Center(
@@ -37,7 +65,7 @@ class LoginScreen extends StatelessWidget {
               const Text(
                 TextStrings.loginTitle,
                 style: TextStyle(
-                  fontSize: AppSize.fontSizeLg,
+                  fontSize: AppSize.fontSizeXl,
                   fontWeight: FontWeight.bold,
                   color: AppColors.darkblue,
                 ),
@@ -64,6 +92,7 @@ class LoginScreen extends StatelessWidget {
                 ),
               ),
               TextField(
+                controller: usernameController,
                 decoration: InputDecoration(
                   hintText: TextStrings.employeeIdHint,
                   prefixIcon: const Icon(Iconsax.user),
@@ -75,7 +104,7 @@ class LoginScreen extends StatelessWidget {
                     ),
                     borderSide: const BorderSide(color:AppColors.lighterBlue),
                   ),
-                  focusedBorder: OutlineInputBorder( // Added for better UX
+                  focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(
                       AppSize.cardRadiusSm
                     ),
@@ -117,25 +146,34 @@ class LoginScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+
                   ),
                 ],
               ),
               TextField(
-                obscureText: true,
+                controller: passwordController,
+                obscureText: !isPasswordVisible,
                 decoration: InputDecoration(
                   hintText: TextStrings.passwordHint,
                   prefixIcon: const Icon(Iconsax.lock),
-                  suffixIcon: const Icon(Iconsax.eye_slash),
+                  suffixIcon: IconButton(
+                    icon: Icon(isPasswordVisible ? Iconsax.eye : Iconsax.eye_slash),
+                    onPressed: () {
+                      setState(() { isPasswordVisible = !isPasswordVisible; });
+                    },
+                    color: AppColors.darkblue,
+                  ),
                   filled: true,
-                  fillColor: const Color(0xFFF6F7F8),
+                  fillColor: AppColors.white,
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: const BorderSide(color: Color(0xFFCFD9E7)),
                   ),
-                  focusedBorder: OutlineInputBorder( // Added for better UX
+                  focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: const BorderSide(color: Color(0xFF136DEC)),
                   ),
+                  
                 ),
               ),
         
@@ -145,22 +183,47 @@ class LoginScreen extends StatelessWidget {
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 56),
-                  backgroundColor: Colors.deepOrange.shade700,
+                  backgroundColor: AppColors.primaryColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                icon: const Icon(Iconsax.login, color: Colors.white, size: 24),
-                label: const Text(
-                  TextStrings.loginButton,
+                icon: isLoading ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: AppColors.black, strokeWidth: 2)) : const Icon(Iconsax.login, color: AppColors.white, size: 24),
+                label: Text(
+                  isLoading ? TextStrings.logging : TextStrings.loginButton,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
-                    color: Colors.white,
+                    color: isLoading ? AppColors.black : AppColors.white,
                   ),
                 ),
-                onPressed: () {
-                  Get.to(()=> BottomNavigation());
+                onPressed: isLoading ? null : () async {
+                  setState(() => isLoading = true);
+                  final user = await AuthService.loginWaiter(usernameController.text, passwordController.text);
+                  setState(() => isLoading = false);
+                  
+                  if (user != null) {
+                    final storage = GetStorage();
+                    await storage.write('user_name', user['username'] ?? user['name'] ?? 'User');
+                    await storage.write('user_image', user['profile_image'] ?? user['image']);
+                    await storage.write('email', user['email'] ?? '');
+
+                    
+                    Fluttertoast.showToast(
+                      msg: TextStrings.loginSuccessful,
+                      backgroundColor: AppColors.emeraldGreen,
+                      textColor: Colors.white,
+                      fontSize: 16,
+                    );
+                    Get.offAll(() => const BottomNavigation());
+                  } else {
+                    Fluttertoast.showToast(
+                      msg: TextStrings.invalid,
+                      backgroundColor: Colors.red,
+                      textColor: Colors.white,
+                      fontSize: 16,
+                    );
+                  }
                 },
               ),
             ],

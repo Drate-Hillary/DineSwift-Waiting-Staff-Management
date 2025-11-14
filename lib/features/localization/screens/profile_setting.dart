@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:waiting_staff_mgt/features/localization/screens/widgets/profile/profile_header.dart';
 import 'package:waiting_staff_mgt/util/constants/colors.dart';
 import 'package:waiting_staff_mgt/util/constants/image_strings.dart';
 
-// --- Main Profile Screen Widget ---
-// This is the main widget, now structured as a scrollable ListView.
 class ProfileSetting extends StatelessWidget {
   const ProfileSetting({super.key});
   @override
@@ -21,9 +20,9 @@ class ProfileSetting extends StatelessWidget {
               child: Text(
                 'Profile',
                 style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Poppins'),
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
 
@@ -57,93 +56,6 @@ class ProfileSetting extends StatelessWidget {
   }
 }
 
-// --- 1. Profile Header Widget ---
-class ProfileHeader extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        // The Profile Image
-        CircleAvatar(
-          radius: 54, // 108px diameter
-          backgroundImage: AssetImage(
-            ImageStrings.waitingStaff
-          ),
-        ),
-        SizedBox(width: 20),
-        // The Text Content (use Expanded to fill remaining space)
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              // Name
-              Text(
-                'Alexandre Pato',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
-                  color: Color.fromRGBO(30, 41, 59, 1),
-                ),
-              ),
-              SizedBox(height: 4),
-              // Employee ID
-              Text(
-                'Employee ID: WTR-12345',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Color.fromRGBO(100, 116, 139, 1),
-                ),
-              ),
-              SizedBox(height: 8),
-              // Email
-              Row(
-                children: [
-                  // SvgPicture.asset('assets/images/vector.svg', width: 16, height: 16), // Uncomment when you have the correct icon
-                  Icon(
-                    Iconsax.message,
-                    size: 16, 
-                    color: AppColors.black
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'alex.pato@intellwaiter.com',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Color.fromRGBO(30, 41, 59, 1),
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 16),
-              // Edit Profile Button
-              TextButton(
-                onPressed: () {},
-                style: TextButton.styleFrom(
-                  backgroundColor: Color.fromRGBO(226, 232, 240, 1),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(9999),
-                  ),
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                ),
-                child: Text(
-                  'Edit Profile',
-                  style: TextStyle(
-                    color: Color.fromRGBO(30, 41, 59, 1),
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 // --- 2. My Stats Section Widget ---
 class MyStatsSection extends StatelessWidget {

@@ -13,11 +13,16 @@ class TextStrings {
   static const String loginTitle = "Welcome Back!";
   static const String loginSubTitle = "Please enter your details to sign in.";
   static const String employeeId = "Employee ID / Username";
+  static const String email = "Email Address";
+  static const String emailHint = "Enter your email address";
   static const String employeeIdHint = "Enter your employee ID or username";
   static const String password = "Password";
   static const String passwordHint = "Enter your password";
   static const String forgotPassword = "Forgot Password?";
   static const String loginButton = "Login";
+  static const String logging = "Logging in...";
+  static const String loginSuccessful = "Login Successful!";
+  static const String invalid = "Invalid email or password";
 
 
   // forgot password screen text
