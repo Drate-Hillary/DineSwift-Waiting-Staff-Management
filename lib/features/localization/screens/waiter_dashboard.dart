@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:waiting_staff_mgt/features/authentication/screens/login/login_screen.dart';
 import 'package:waiting_staff_mgt/features/localization/screens/tables_screen.dart';
 import 'package:waiting_staff_mgt/features/localization/screens/widgets/orders/deliveries.dart';
 import 'package:waiting_staff_mgt/features/localization/screens/widgets/orders/orders.dart';
 import 'package:waiting_staff_mgt/features/localization/screens/widgets/waiting_staff_dashboard/availability.dart';
 import 'package:waiting_staff_mgt/features/localization/screens/widgets/waiting_staff_dashboard/busy.dart';
+import 'package:waiting_staff_mgt/services/auth_service.dart';
 import 'package:waiting_staff_mgt/util/constants/colors.dart';
+import 'package:waiting_staff_mgt/util/constants/text_strings.dart';
 
 // Enum to manage the state of the staff status selector
 enum StaffStatus { available, onBreak, busy }
@@ -23,6 +26,8 @@ class WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
   StaffStatus currentStatus = StaffStatus.onBreak;
   String userName = 'Loading...';
   String? userImage;
+  String employee_id = '';
+
 
   @override
   void initState() {
@@ -33,14 +38,12 @@ class WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
   void loadUserData() {
     final storage = GetStorage();
     setState(() {
-      userName = storage.read('user_name') ?? 'User';
+      userName = storage.read('user_name');
       userImage = storage.read('user_image');
+      employee_id = storage.read('employee_id');
     });
   }
 
-  // --- Utility Widgets ---
-
-  // Reusable widget for the Staff Status selector
   Widget buildStatusSelector() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -48,7 +51,7 @@ class WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
         height: 50,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: Colors.white.withOpacity(0.7),
+          color: Colors.white.withAlpha(70),
           border: Border.all(color: Color.fromRGBO(203, 213, 225, 1), width: 1),
         ),
         child: Row(
@@ -322,7 +325,7 @@ class WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Text(
-            'My Active Batches',
+            'My Active Orders',
             style: TextStyle(
               color: Color.fromRGBO(30, 41, 59, 1),
               fontSize: 22,
@@ -383,19 +386,35 @@ class WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
           children: <Widget>[
             CircleAvatar(
               radius: 20,
-              backgroundColor: Color.fromRGBO(51, 65, 85, 1),
-              backgroundImage: userImage != null ? NetworkImage(userImage!) : null,
-              child: userImage == null ? Icon(Iconsax.user, color: Colors.white) : null,
+              backgroundColor: AppColors.primaryColor,
+              child: userImage == null ? Text(
+                userName.isNotEmpty ? userName[0].toUpperCase() : '',
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              ) : null,
             ),
             const SizedBox(width: 12),
-            Text(
-              userName,
-              style: TextStyle(
-                color: Color.fromRGBO(30, 41, 59, 1),
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  userName,
+                  style: TextStyle(
+                    color: Color.fromRGBO(30, 41, 59, 1),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  employee_id,
+                  style: TextStyle(
+                    color: AppColors.darkerGrey.withAlpha(10),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                )
+              ],
+            )
           ],
         ),
         actions: <Widget>[
@@ -413,6 +432,10 @@ class WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
                       
                     },
                   ),
+
+                  const SizedBox(width: 8),
+
+                  
                 ],
               ),
 
@@ -441,6 +464,22 @@ class WaitingStaffDashboardState extends State<WaitingStaffDashboard> {
             ],
           ),
           const SizedBox(width: 8),
+          IconButton(
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.error
+            ),
+            onPressed: () async {
+              await AuthService.logout();
+              Get.offAll(() => const LoginScreen());
+            },
+            tooltip: TextStrings.logout,
+            icon: Icon(
+              Iconsax.logout_1,
+              color: AppColors.white,
+              size: 22,
+            )
+          ),
+          const SizedBox(width: 16),
         ],
       ),
       body: buildDashboardBody(),

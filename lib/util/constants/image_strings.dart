@@ -6,4 +6,7 @@ class ImageStrings {
 
   // waiting staff
   static const String waitingStaff = "assets/images/waiting_staff/manager.jpg";
+
+  // sign in
+  static const String signIn = "assets/images/sign_in/signin-image.jpg";
 }

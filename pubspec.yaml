@@ -30,6 +30,9 @@ dependencies:
   supabase_flutter: ^2.0.0
   flutter_dotenv: ^5.1.0
   fluttertoast: ^8.2.4
+  crypto: ^3.0.3
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
 
 dev_dependencies:
   flutter_test:
@@ -45,6 +48,7 @@ flutter:
     - assets/images/
     - assets/images/onboarding_images/
     - assets/images/waiting_staff/
+    - assets/images/sign_in/
     - assets/fonts/
     - .env
 

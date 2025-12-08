@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:waiting_staff_mgt/features/localization/screens/widgets/profile/profile_header.dart';
-import 'package:waiting_staff_mgt/util/constants/colors.dart';
-import 'package:waiting_staff_mgt/util/constants/image_strings.dart';
-
 class ProfileSetting extends StatelessWidget {
   const ProfileSetting({super.key});
   @override

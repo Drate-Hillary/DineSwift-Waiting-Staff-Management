@@ -17,7 +17,7 @@ class BottomNavigation extends StatelessWidget {
     const ProfileSetting(),
   ];
 
-  void _navigateToScreen(BuildContext context, int index) {
+  void navigateToScreen(BuildContext context, int index) {
     if (index == currentIndex) return;
     Navigator.pushReplacement(
       context,
@@ -28,14 +28,14 @@ class BottomNavigation extends StatelessWidget {
     );
   }
 
-  Widget _buildNavItem(BuildContext context, IconData icon, String label, int index) {
+  Widget buildNavItem(BuildContext context, IconData icon, String label, int index) {
     final isActive = currentIndex == index;
     final color = isActive
         ? const Color.fromRGBO(19, 109, 236, 1)
         : const Color.fromRGBO(100, 116, 139, 1);
 
     return InkWell(
-      onTap: () => _navigateToScreen(context, index),
+      onTap: () => navigateToScreen(context, index),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -75,10 +75,10 @@ class BottomNavigation extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildNavItem(context, Iconsax.home, 'Home', 0),
-                _buildNavItem(context, Icons.table_bar_outlined, 'Tables', 1),
-                _buildNavItem(context, Iconsax.message, 'Chat', 2),
-                _buildNavItem(context, Iconsax.user, 'Profile', 3),
+                buildNavItem(context, Iconsax.home, 'Home', 0),
+                buildNavItem(context, Icons.table_bar_outlined, 'Tables', 1),
+                buildNavItem(context, Iconsax.message, 'Chat', 2),
+                buildNavItem(context, Iconsax.user, 'Profile', 3),
               ],
             ),
           ),

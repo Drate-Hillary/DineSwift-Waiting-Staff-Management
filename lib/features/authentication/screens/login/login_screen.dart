@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:iconsax/iconsax.dart';
@@ -199,30 +198,48 @@ class LoginScreenContentState extends State<LoginScreenContent> {
                 ),
                 onPressed: isLoading ? null : () async {
                   setState(() => isLoading = true);
-                  final user = await AuthService.loginWaiter(usernameController.text, passwordController.text);
-                  setState(() => isLoading = false);
-                  
-                  if (user != null) {
-                    final storage = GetStorage();
-                    await storage.write('user_name', user['username'] ?? user['name'] ?? 'User');
-                    await storage.write('user_image', user['profile_image'] ?? user['image']);
-                    await storage.write('email', user['email'] ?? '');
-
+                  try {
+                    final user = await AuthService.loginWaitingStaff(usernameController.text, passwordController.text);
                     
-                    Fluttertoast.showToast(
-                      msg: TextStrings.loginSuccessful,
-                      backgroundColor: AppColors.emeraldGreen,
-                      textColor: Colors.white,
-                      fontSize: 16,
-                    );
-                    Get.offAll(() => const BottomNavigation());
-                  } else {
-                    Fluttertoast.showToast(
-                      msg: TextStrings.invalid,
-                      backgroundColor: Colors.red,
-                      textColor: Colors.white,
-                      fontSize: 16,
-                    );
+                    if (user != null) {
+                      final storage = GetStorage();
+                      await storage.write('user_name', user['username']);
+                      await storage.write('user_image', user['image']);
+                      await storage.write('email', user['email'] ?? '');
+                      await storage.write('employee_id', user['employee_id']);
+
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text(TextStrings.loginSuccessful),
+                            backgroundColor: AppColors.emeraldGreen,
+                            behavior: SnackBarBehavior.floating,
+                            margin: const EdgeInsets.all(20),
+                          ),
+                        );
+                      }
+                      Get.offAll(() => const BottomNavigation());
+                    } else {
+                      if (context.mounted){
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(TextStrings.invalid),
+                            backgroundColor: Colors.red,
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      }
+                    }
+                  } catch (e) {
+                    if (context.mounted){
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+                      );
+                    };
+                    
+                  }
+                  if (mounted) {
+                    setState(() => isLoading = false);
                   }
                 },
               ),

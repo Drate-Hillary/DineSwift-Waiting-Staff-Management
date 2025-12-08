@@ -20,6 +20,7 @@ class TextStrings {
   static const String passwordHint = "Enter your password";
   static const String forgotPassword = "Forgot Password?";
   static const String loginButton = "Login";
+  static const String logout = "Logout";
   static const String logging = "Logging in...";
   static const String loginSuccessful = "Login Successful!";
   static const String invalid = "Invalid email or password";

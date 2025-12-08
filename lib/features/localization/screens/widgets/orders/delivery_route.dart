@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import 'package:waiting_staff_mgt/features/localization/screens/widgets/orders/delivery_verification.dart';
-import 'package:waiting_staff_mgt/routes/routes.dart';
 import 'package:waiting_staff_mgt/util/constants/colors.dart';
 
 class DeliveryRoute extends StatelessWidget {
@@ -20,7 +23,7 @@ class DeliveryRoute extends StatelessWidget {
           child: Column(
             children: [
               
-              DeliveryMap(),
+              const DeliveryMap(),
               // Delivery stops header
               DeliveryHeader(),
               const SizedBox(height: 8),
@@ -133,10 +136,81 @@ class DeliveryHeader extends StatelessWidget {
   }
 }
 
-class DeliveryMap extends StatelessWidget {
+class DeliveryMap extends StatefulWidget {
   const DeliveryMap({
     super.key,
   });
+
+  @override
+  State<DeliveryMap> createState() => _DeliveryMapState();
+}
+
+class _DeliveryMapState extends State<DeliveryMap> {
+  List<LatLng> routePoints = [];
+  bool isLoadingRoute = true;
+
+  final List<LatLng> deliveryStops = [
+    const LatLng(0.3476, 32.5825),
+    const LatLng(0.3136, 32.5811),
+    const LatLng(0.3163, 32.5822),
+  ];
+
+  final List<Marker> markers = [
+    Marker(
+      point: const LatLng(0.3476, 32.5825),
+      child: const Icon(Icons.location_pin, color: Colors.red, size: 40),
+    ),
+    Marker(
+      point: const LatLng(0.3136, 32.5811),
+      child: const Icon(Icons.location_pin, color: Colors.orange, size: 40),
+    ),
+    Marker(
+      point: const LatLng(0.3163, 32.5822),
+      child: const Icon(Icons.location_pin, color: Colors.green, size: 40),
+    ),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchRoute();
+  }
+
+  Future<void> _fetchRoute() async {
+    try {
+      final roadPoints = <LatLng>[];
+
+      for (int i = 0; i < deliveryStops.length - 1; i++) {
+        final start = deliveryStops[i];
+        final end = deliveryStops[i + 1];
+        
+        final url = Uri.parse(
+          'https://router.project-osrm.org/route/v1/driving/${start.longitude},${start.latitude};${end.longitude},${end.latitude}?overview=full&geometries=geojson',
+        );
+
+        final response = await http.get(url);
+        
+        if (response.statusCode == 200) {
+          final data = json.decode(response.body);
+          final coordinates = data['routes'][0]['geometry']['coordinates'] as List;
+          
+          for (var coord in coordinates) {
+            roadPoints.add(LatLng(coord[1], coord[0]));
+          }
+        }
+      }
+
+      setState(() {
+        routePoints = roadPoints.isNotEmpty ? roadPoints : deliveryStops;
+        isLoadingRoute = false;
+      });
+    } catch (e) {
+      setState(() {
+        routePoints = deliveryStops;
+        isLoadingRoute = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -148,19 +222,59 @@ class DeliveryMap extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(8),
-        child: Image.network(
-          AppRoutes.deliveryMap,
-          fit: BoxFit.cover,
-          width: double.infinity,
-          loadingBuilder: (context, child, progress) {
-            if (progress == null) return child;
-            return Container(
-              color: Colors.grey.shade200,
-              child: const Center(child: CircularProgressIndicator()),
-            );
-          },
-          errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade200),
+        child: FlutterMap(
+          options: const MapOptions(
+            initialCenter: LatLng(0.3276, 32.5825),
+            initialZoom: 13.0,
+          ),
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.example.waiting_staff_mgt',
+            ),
+            PolylineLayer(
+              polylines: [
+                Polyline(
+                  points: routePoints,
+                  strokeWidth: 5,
+                  color: Colors.orange.shade900,
+                  borderStrokeWidth: 2,
+                  borderColor: Colors.white,
+                ),
+              ],
+            ),
+            MarkerLayer(markers: markers),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget buildFallbackMap() {
+    return Container(
+      color: Colors.grey.shade100,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.map, size: 60, color: Colors.grey.shade400),
+          const SizedBox(height: 16),
+          Text(
+            'Delivery Route Map',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey.shade600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '3 delivery stops in Kampala',
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.grey.shade500,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -226,7 +340,7 @@ class DeliveryRouteHeader extends StatelessWidget {
           const SizedBox(width: 12),
           const Expanded(
             child: Text(
-              'Batch #105 - Delivery',
+              'Order #105 - Delivery',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 17.25,
@@ -265,6 +379,7 @@ class DeliveryStopCard extends StatelessWidget {
       case StopStatus.pendingSoft:
         return Colors.orange.shade200;
       case StopStatus.delivered:
+        return Colors.green.shade600;
       default:
         return Colors.grey.shade700;
     }
@@ -311,7 +426,7 @@ class DeliveryStopCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withAlpha(2),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
